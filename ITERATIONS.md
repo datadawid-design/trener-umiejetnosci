@@ -25,3 +25,6 @@ Uczciwie: poniżej są rzeczywiste, sprawdzone usprawnienia. Nie numeruję sztuc
 | 19 | Motyw ustawiany przed renderem (bez mignięcia jasnego tła) | E2E |
 | 20 | E2E: 13 widoków, trwałość kroków i dziennika, fiszki, motyw, brak przewijania w poziomie | `tests/e2e/e2e.js` |
 | 21 | CI w GitHub Actions: testy jednostkowe + E2E + zrzuty jako artefakt | workflow `test.yml` |
+| 22 | Eksport kalendarza .ics (Kalendarz Apple / Google / Outlook): codzienne przypomnienie + 72 kamienie milowe | E2E: liczba wydarzeń, linie ≤ 75 bajtów |
+| 23 | Tryb offline (PWA): manifest, ikona na ekran główny iPhone'a, service worker | test: cache obejmuje wszystkie pliki |
+| 24 | Mniejsze pierścienie postępu na ekranie Dziś – nazwy umiejętności się nie łamią | zrzut 1360 px |

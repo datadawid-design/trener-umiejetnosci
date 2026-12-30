@@ -117,3 +117,8 @@ test("kontrast WCAG: tekst i akcje ≥ 4.5:1 w obu motywach", () => {
   assert.ok(cr("#1D2B3A", "#F6F1E7") >= 7); assert.ok(cr("#1E7A6E", "#F6F1E7") >= 4.5, "teal na papierze"); assert.ok(cr("#E8A33D", "#1D2B3A") >= 4.5, "bursztyn na granacie");
   assert.ok(cr("#F6F1E7", "#1E7A6E") >= 4.5, "biały tekst na przycisku");
 });
+test("PWA: service worker cache'uje wszystkie istniejące pliki", () => {
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"); const list = JSON.parse(sw.match(/FILES = (\[.*?\]);/s)[1]);
+  for (const f of list) if (f !== "./") assert.ok(fs.existsSync(path.join(ROOT, f)), f);
+  for (const f of fs.readdirSync(path.join(ROOT, "img"))) assert.ok(list.includes("img/" + f), "brak w cache: " + f);
+});

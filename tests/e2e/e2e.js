@@ -43,6 +43,11 @@ const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("F
   // fiszki
   await pg.goto(base + "#/dzis"); await pg.waitForSelector("#main h1"); const show = await pg.$("#show");
   if (show) { await show.click(); await pg.click('[data-g="3"]'); await pg.waitForTimeout(800); ok(await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("trener.v1")).cards).length >= 1), "ocena fiszki zapisana (FSRS)"); }
+  // kalendarz ICS
+  const ics = await pg.evaluate(() => window.App.buildICS("19:30"));
+  ok((ics.match(/BEGIN:VEVENT/g) || []).length === 73, "ICS: 1 przypomnienie + 72 kamienie milowe");
+  ok(ics.split("\r\n").every(l => new TextEncoder().encode(l).length <= 75), "ICS: linie ≤ 75 bajtów (RFC 5545)");
+  ok(/RRULE:FREQ=DAILY/.test(ics) && /DTSTART:\d{8}T193000/.test(ics), "ICS: codzienne przypomnienie 19:30");
   // motyw ciemny
   await pg.click("#themeBtn"); ok(await pg.evaluate(() => document.documentElement.dataset.theme === "dark"), "motyw ciemny"); await pg.screenshot({ path: OUT + "/dzis-dark.png" });
   await pg.goto(base + "#/s/gry"); await pg.waitForSelector("#sec1"); await pg.screenshot({ path: OUT + "/gry-dark.png" });

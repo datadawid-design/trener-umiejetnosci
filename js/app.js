@@ -16,8 +16,23 @@
   const confPill = c => `<span class="pill conf ${c}" title="${CONF_TXT[c]}" aria-label="${CONF_TXT[c]}">Pewność: ${c === "W" ? "wysoka" : c === "S" ? "średnia" : "niska"}</span>`;
   const srcLinks = keys => (keys || []).filter(k => SRC[k]).map(k => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`).join("; ");
   const fmtDate = d => new Date(d).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+  function buildICS(time) {
+    const pad = n => String(n).padStart(2, "0"), d8 = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", hm = time.replace(":", "") + "00";
+    const tx = x => String(x).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+    const fold = l => { const o = []; while (l.length > 60) { o.push(l.slice(0, 60)); l = " " + l.slice(60); } o.push(l); return o.join("\r\n"); };
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//trener-umiejetnosci//PL", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Trener umiejętności"];
+    const st = E.parseISO(S.settings.start), url = location.href.split("#")[0];
+    L.push("BEGIN:VEVENT", "UID:daily-" + d8(st) + "@trener", "DTSTAMP:" + stamp, "DTSTART:" + d8(st) + "T" + hm, "DURATION:PT30M", "RRULE:FREQ=DAILY;COUNT=1096",
+      "SUMMARY:" + tx("Trening umiejętności (20–30 min)"), "DESCRIPTION:" + tx("Otwórz ekran Dziś i zrób proponowaną sesję: " + url + "#/dzis"),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Trening", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+    SK.forEach(s => s.phases.forEach((p, pi) => { const [, b] = phaseDates(pi), e = new Date(b); e.setDate(e.getDate() + 1);
+      L.push("BEGIN:VEVENT", `UID:ms-${s.id}-${pi}-${d8(st)}@trener`, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(b), "DTEND;VALUE=DATE:" + d8(e),
+        "SUMMARY:" + tx(`Kamień milowy – ${s.name}, faza ${pi + 1}`), "DESCRIPTION:" + tx(`${p.ms}\n${url}#/s/${s.id}`), "END:VEVENT"); }));
+    L.push("END:VCALENDAR"); return L.map(fold).join("\r\n") + "\r\n";
+  }
   function phaseDates(pi) { const s = E.parseISO(S.settings.start); const a = new Date(s), b = new Date(s); a.setMonth(a.getMonth() + PM[pi][0]); b.setMonth(b.getMonth() + PM[pi][1]); b.setDate(b.getDate() - 1); return [a, b]; }
-  window.App = { get state() { return S; }, set state(v) { S = v; }, save, saveNow, toast, esc, skill, sst, logMetric, addSession, render, confPill };
+  window.App = { buildICS: t => buildICS(t), get state() { return S; }, set state(v) { S = v; }, save, saveNow, toast, esc, skill, sst, logMetric, addSession, render, confPill };
 
   /* ---------- Motyw ---------- */
   function applyTheme() {
@@ -158,7 +173,7 @@
       <div class="grid g2"><div class="card" id="fc"></div>${coachBlock()}</div>
       <h2>Wszystkie umiejętności</h2>
       <div class="grid g3">${SK.map(s => { const p = E.skillProgress(s, sst(s.id)); const mins = wk[s.id] || 0; return `<a class="card" href="#/s/${s.id}" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center">
-        <div class="ring" style="--p:${p.pct}"><span class="num">${p.pct}%</span></div>
+        <div class="ring sm" style="--p:${p.pct}"><span class="num">${p.pct}%</span></div>
         <div style="min-width:0"><h3>${esc(s.name)}</h3><div class="small muted">Faza ${p.phase + 1}: ${esc(s.phases[p.phase].t)}</div>
         <div class="small num" style="margin-top:6px">${mins} min / 7 dni</div><div class="bar" style="width:100%;margin-top:4px"><i style="width:${Math.min(100, mins / maxWk * 100)}%"></i></div></div></a>`; }).join("")}</div>
       <footer class="foot">Dane zapisują się tylko w tej przeglądarce. Zrób kopię w Ustawieniach, żeby przenieść postępy na inne urządzenie.</footer>`;
@@ -320,6 +335,9 @@
           <div class="field"><label for="cb">Data urodzenia dziecka (opcjonalnie)</label><input type="date" id="cb" value="${esc(S.settings.childBirth)}"></div>
           <div class="field"><label for="th">Motyw</label><select id="th"><option value="auto">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option></select></div>
         </div><p class="small muted" id="childinfo"></p></div>
+        <div class="card"><h3>Kalendarz</h3><p class="small">Plik .ics dla Kalendarza Apple, Google lub Outlook: codzienne przypomnienie o treningu oraz kamienie milowe wszystkich faz (72 terminy).</p>
+          <div class="form"><label>Godzina przypomnienia <input type="time" id="icsT" value="${esc(S.settings.icsTime || "19:30")}"></label></div>
+          <div class="row"><button class="btn" id="ics">Pobierz kalendarz .ics</button></div></div>
         <div class="card"><h3>Kopia zapasowa</h3><p class="small">Postępy są zapisane lokalnie (localStorage). Eksportuj plik JSON i zaimportuj go na innym urządzeniu.</p>
           <div class="row"><button class="btn" id="exp">Eksportuj JSON</button><label class="btn ghost" style="margin:0">Importuj JSON<input type="file" id="imp" accept="application/json" hidden></label></div>
           <p class="small muted">Ostatni eksport: ${S.settings.lastExport ? fmtDate(S.settings.lastExport) : "nigdy"}</p></div>
@@ -332,6 +350,8 @@
     $("#st", m).onchange = e => { if (e.target.value) { S.settings.start = e.target.value; saveNow(); toast("Zapisano datę startu"); } };
     $("#cb", m).onchange = e => { S.settings.childBirth = e.target.value; saveNow(); ci(); };
     $("#th", m).onchange = e => { S.settings.theme = e.target.value; saveNow(); applyTheme(); };
+    $("#ics", m).onclick = () => { const t = $("#icsT", m).value || "19:30"; S.settings.icsTime = t; saveNow();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buildICS(t)], { type: "text/calendar" })); a.download = "trener-umiejetnosci.ics"; a.click(); toast("Pobrano kalendarz – otwórz plik, aby dodać do kalendarza"); };
     $("#exp", m).onclick = () => { S.settings.lastExport = Date.now(); saveNow(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: "application/json" })); a.download = `trener-postepy-${E.iso(Date.now())}.json`; a.click(); toast("Pobrano kopię"); };
     $("#imp", m).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || typeof d !== "object" || !d.settings) throw 0; S = E.migrate(d); saveNow(); toast("Zaimportowano dane"); render(); } catch (x) { toast("Nieprawidłowy plik"); } };
     $("#reset", m).onclick = () => { if (confirm("Usunąć wszystkie postępy z tej przeglądarki?")) { S = E.defaultState(); saveNow(); render(); toast("Wyczyszczono"); } };

@@ -107,6 +107,7 @@ label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px
 .fromto .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .ring { --p: 0; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; flex: none;
   background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.ring.sm { width: 60px; height: 60px; } .ring.sm span { width: 46px; height: 46px; font-size: 14px; }
 .ring span { width: 66px; height: 66px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
 
 /* Oś czasu faz */
