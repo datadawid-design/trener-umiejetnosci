@@ -1,0 +1,18 @@
+name: testy
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Testy jednostkowe (silnik, dane, paleta, kontrast)
+        run: node --test tests/
+      - name: Testy E2E w Chromium
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core@1.60 playwright@1.60 >/dev/null && npx playwright install chromium
+          cd $GITHUB_WORKSPACE && mkdir -p shots && NODE_PATH=/tmp/pw/node_modules node tests/e2e/e2e.js shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zrzuty, path: shots }
