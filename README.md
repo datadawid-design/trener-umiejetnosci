@@ -15,9 +15,17 @@ Wersja online: https://datadawid-design.github.io/trener-umiejetnosci/
 - „Coach AI": aplikacja składa z Twoich danych prompt do dowolnego modelu (Claude, ChatGPT, Copilot). Nic nie jest wysyłane automatycznie.
 - Paleta 4 kolorów: granat `#1D2B3A`, kość słoniowa `#F6F1E7`, morski `#1E7A6E`, bursztyn `#E8A33D`; odcienie wyłącznie przez przezroczystość; motyw jasny i ciemny; kontrast sprawdzany testem WCAG.
 
+## Dziennik nauki i cotygodniowy przegląd
+
+W [Dzienniku](https://datadawid-design.github.io/trener-umiejetnosci/#/dziennik) wybierz umiejętność i krok. „Mam trudność” dodaje powtórkę 2 × 10 min, ponowne zgłoszenie skraca ją do 3 × 5 min. „Utrwalam” ustawia 2 × 5 min. „Opanowane” zamyka krok na mapie. Kolejność wynika z daty wpisu, a przy tej samej dacie z kolejności dodania. Edycja lub usunięcie odtwarza stan kroku. Tekst jest prywatną notatką, nie jest interpretowany przez model.
+
+Tydzień trwa od poniedziałku do niedzieli w czasie urządzenia. Przy każdym zapisie aplikacja liczy raport i korekty na poniedziałek. Średnie porównuje przy pomiarach z przynajmniej dwóch różnych dni w każdym z dwóch tygodni. Uwzględnia kierunek metryki. Zastój lub gorszy wynik proponują powtórny pomiar, bez cofania ukończonych kroków. Dni bez wpisów nie są błędami. Archiwum jest wyliczane z historii, także po korektach.
+
+Jeśli zainstalowana aplikacja ma zgodę na Periodic Background Sync, service worker może domknąć raport w tle (termin kontroluje przeglądarka). Nie wymaga AI, konta ani zdalnego harmonogramu. Bez obsługi tej funkcji lub po uśpieniu urządzenia przegląd odświeża się przy powrocie. Opcjonalny plik .ics dodaje cotygodniowe przypomnienie w poniedziałki o 9:00.
+
 ## Prywatność
 
-Postępy zapisują się tylko w `localStorage` Twojej przeglądarki (klucz `trener.v1`). Repozytorium nie zawiera danych osobowych. Kopię zapasową i przeniesienie na inne urządzenie robisz w Ustawieniach (eksport / import JSON).
+Postępy zapisują się w `localStorage` Twojej przeglądarki (klucz `trener.v1`). Przy dostępnej pracy w tle IndexedDB przechowuje też zestawienie liczbowe, bez tekstu notatek. Wpisy nie są wysyłane do repozytorium. Kopię zapasową i przeniesienie na inne urządzenie robisz w Ustawieniach (eksport / import JSON).
 
 ## Uruchomienie lokalne
 

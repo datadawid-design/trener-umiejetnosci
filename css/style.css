@@ -165,5 +165,64 @@ html[data-theme="dark"] .ok { color: var(--paper); background: var(--teal); padd
 .redsuit { color: var(--teal); }
 html[data-theme="dark"] .redsuit { color: var(--amber); }
 footer.foot { margin-top: 50px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+/* Dziennik */
+main, .layout > *, .bookgrid > *, .bookmeta > *, .notebook select, .notebook input { min-width:0 }
+.notebook,.blocknote,.focusbox,.historyitem,table.t { overflow-wrap:anywhere }
+.notebook { --fine:.875rem; --metric:clamp(1.25rem,2vw,1.65rem) }
+.bookgrid { display:grid;grid-template-columns:1.24fr 1fr;gap:18px;align-items:start }
+.bookgrid .card { padding:clamp(16px,2vw,26px) }
+.bookgrid h2,.historyhead h2 { margin:0 }
+.bookgrid form { display:grid;gap:15px;scroll-margin-top:130px }
+.bookmeta { display:grid;grid-template-columns:1fr minmax(145px,.7fr);gap:12px }
+.notebook label,.notebook legend { font-size:var(--fine);color:var(--fg);font-weight:600;margin:0 }
+.notebook :is(select,textarea,input[type=date]) { display:block;font-size:1rem;font-weight:400;min-height:44px;margin-top:5px;max-width:100% }
+.notebook textarea { min-height:76px }
+.notebook .btn { min-height:44px }
+.notebook fieldset { border:0;margin:0;padding:0;min-width:0 }
+.notebook legend { padding:0;margin-bottom:6px }
+.levels { display:flex;flex-wrap:wrap;gap:6px }
+.levels label { position:relative;flex:auto;cursor:pointer }
+.levels input { position:absolute;opacity:0;width:1px;height:1px }
+.levels span { border:1px solid var(--line);display:grid;place-items:center;padding:7px 9px;min-height:44px;border-radius:9px }
+.levels input:checked + span { color:var(--paper);background:var(--teal) }
+.levels input:focus-visible + span { outline:3px solid var(--hi) }
+.steptext { font-size:var(--fine);margin-top:-10px;color:var(--muted) }
+#lastlevel { color:var(--link);font-weight:600 }
+#numbers summary { cursor:pointer;font-weight:600;color:var(--link);font-size:var(--fine);padding:8px 0 }
+#numbers label { margin:8px 0 }
+#numbers input { display:block;font-size:1rem;font-weight:400;margin-top:5px }
+#numbers input:disabled { opacity:.5 }
+#numbers { min-width:0 }
+.weekpanel { border-top:4px solid var(--accent) }
+.weekrange { color:var(--link);font-weight:600;font-size:var(--fine) }
+.weeknav,.weekline,.historyhead,.historyitem,.steprow { display:flex;align-items:center;justify-content:space-between;gap:8px }
+.weeknav { margin:14px 0 }
+.weeknav button:disabled { opacity:.5;cursor:default }
+.weeknums { display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:16px 0;border-block:1px solid var(--line);margin-top:12px;font-size:var(--fine) }
+.weeknums strong { font:700 var(--metric)/1.1 var(--font);display:block;font-variant-numeric:tabular-nums }
+.reviewrows { list-style:none;padding:0;font-size:var(--fine) }
+.reviewrows li { border-bottom:1px solid var(--line);padding:8px 0 }
+.weekline { background:var(--soft-accent);border-radius:var(--r);margin-top:18px;padding:14px 16px;flex-wrap:wrap }
+.focusbox { font-size:.925rem;margin:12px 0;padding:12px 14px;background:var(--soft-accent);border-left:4px solid var(--accent);border-radius:0 9px 9px 0 }
+.focusbox p { margin:8px 0 }
+.blocknote { white-space:pre-line }
+.historyhead { margin:32px 0 12px;flex-wrap:wrap }
+.historyhead select { width:auto;max-width:100% }
+.historyitem { border-top:1px solid var(--line);padding:16px 0;align-items:flex-start }
+.historyitem .row,.steprow a { flex-shrink:0 }
+.steprow a { padding:10px 6px }
+.prioritystep { background:var(--soft-hi);border-radius:8px }
+@media(max-width:1120px) and (min-width:901px), (max-width:760px) {
+  .bookgrid { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:560px) {
+  .historyitem,.steprow { align-items:stretch;flex-direction:column }
+  .steprow { gap:0 }
+  .steprow a { padding:0 8px 10px 38px }
+  .bookmeta { grid-template-columns:minmax(0,1fr) }
+  .notebook .levels { display:grid;grid-template-columns:1fr 1fr }
+  .levels label:last-child { grid-column:1/-1 }
+  .notebook #submitentry { width:100% }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { nav, .top, .mobnav, .btn { display: none !important; } .layout { display: block; } details { display: block; } }
